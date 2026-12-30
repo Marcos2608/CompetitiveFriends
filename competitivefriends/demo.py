@@ -22,8 +22,8 @@ def entrenos(ahora, base, mejora, por_semana):
 
 def filas():
     ahora = datetime.now(timezone.utc)
-    gente = [("Lucía", 35, .035, 3, 3), ("Bruno", 110, .004, 3, 4),
-             ("Iker", 70, .021, 2, 3), ("Vera", 50, -.012, 3, 3)]
-    r = [(n, P.calcular(entrenos(ahora, b, m, s), TIPOS, o, ahora)) for n, b, m, s, o in gente]
+    gente = [("Lucía", 35, .035), ("Bruno", 110, .004),
+             ("Iker", 70, .021), ("Vera", 50, -.012)]
+    r = [(n, P.calcular(entrenos(ahora, b, m, 3), TIPOS, ahora)) for n, b, m in gente]
     nuevo = [e for e in entrenos(ahora, 40, 0, 2) if P.fecha(e["start_time"]) > ahora - timedelta(21)]
-    return r + [("Nico", P.calcular(nuevo, TIPOS, 3, ahora))]
+    return r + [("Nico", P.calcular(nuevo, TIPOS, ahora))]

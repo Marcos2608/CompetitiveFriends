@@ -1,6 +1,6 @@
 # CompetitiveFriends
 
-A Telegram bot that posts a weekly **current form** leaderboard for your group, using Hevy data. The winner isn't whoever lifts the most, but whoever improves the most on their own numbers and sticks to their goal.
+A Telegram bot that posts a weekly **current form** leaderboard for your group, using Hevy data. The winner isn't whoever lifts the most, but whoever improves the most on their own numbers.
 
 Independent project. Not operated or endorsed by Hevy.
 
@@ -10,17 +10,14 @@ Independent project. Not operated or endorsed by Hevy.
 |---|---|
 | `/connect` link your Hevy account | `/join` take part in the leaderboard |
 | `/myform` your score, exercise by exercise | `/leave` stop sharing |
-| `/goal 3` training days per week (2 to 6) | `/leaderboard` show it now |
-| `/disconnect` delete your data | `/demo` example with made-up people |
+| `/disconnect` delete your data | `/leaderboard` show it now |
+| | `/demo` example with made-up people |
 
 People who connect their account do not need Hevy Pro.
 
 ## How the score works
 
-| Part | Weight | Calculation |
-|---|---|---|
-| Strength | 60% | Average estimated 1RM (Epley) over the last 30 days against the 60 days before, per exercise, then the median. +5% or more is full marks, 0% is half |
-| Consistency | 40% | Training days against your own goal |
+For each exercise, the bot compares your average estimated 1RM (Epley) over the last 30 days with the 60 days before, and takes the median of those changes. No change is 50 points, +5% or more is 100 and -5% or less is 0.
 
 - Normal and failure sets of 1 to 12 reps count, in weight and reps exercises. Warm-ups, drop sets, assisted and bodyweight exercises do not.
 - Every machine and cable stack labels weight differently, so a change of more than 10% on one is treated as different equipment and left out, whether it goes up or down.

@@ -37,7 +37,6 @@ class Bot:
             {"command": c, "description": d} for c, d in [
                 ("connect", "Link your Hevy account (private chat)"),
                 ("myform", "Your score (private chat)"),
-                ("goal", "Training days per week, e.g. /goal 3"),
                 ("join", "Join this group's leaderboard"),
                 ("leaderboard", "Show the leaderboard now"),
                 ("leave", "Stop sharing in this group"),
@@ -89,7 +88,7 @@ class Bot:
             return
         privado = chat["type"] == "private"
         solo_privado = {"start": self.ayuda, "help": self.ayuda, "connect": self.conectar,
-                        "myform": self.miforma, "goal": self.objetivo,
+                        "myform": self.miforma,
                         "disconnect": self.desconectar}
         en_grupo = {"join": self.unirme, "leave": self.salir, "leaderboard": self.ranking}
         try:
@@ -128,23 +127,13 @@ class Bot:
 
     def conectado(self, tg):
         try:
-            self.decir(tg, "Hevy connected. Your goal is 3 days a week unless you have changed it "
-                           "with /goal. See your score with /myform.")
+            self.decir(tg, "Hevy connected. See your score with /myform.")
         except ErrorHTTP as e:
             log.warning("Could not confirm the connection: %s", e)
 
     def miforma(self, chat, de, args):
         for t in textos.partes(textos.personal(self.hevy.forma(de["id"]))):
             self.decir(chat, t)
-
-    def objetivo(self, chat, de, args):
-        if not self.db.usuario(de["id"]):
-            raise Desconectado
-        if len(args) != 1 or args[0] not in tuple("23456"):
-            return self.decir(chat, "Send your training days per week, from 2 to 6. For example: /goal 3")
-        self.db.q("UPDATE usuarios SET objetivo=? WHERE tg=?", int(args[0]), de["id"])
-        self.hevy.cache.pop(de["id"], None)
-        self.decir(chat, f"Goal: {args[0]} days a week.")
 
     def desconectar(self, chat, de, args):
         self.hevy.olvidar(de["id"])

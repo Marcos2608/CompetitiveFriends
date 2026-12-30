@@ -8,7 +8,6 @@ AYUDA = (
     "<b>In a private chat</b>\n"
     "/connect – link your Hevy account\n"
     "/myform – your score, exercise by exercise\n"
-    "/goal 3 – training days per week you aim for (2 to 6)\n"
     "/disconnect – delete your data from this bot\n"
     "/privacy – what is stored and shared\n\n"
     "<b>In a group</b>\n"
@@ -20,8 +19,8 @@ AYUDA = (
 )
 CONSENTIMIENTO = (
     "<b>Do you want to join this group's leaderboard?</b>\n\n"
-    "Everyone here will see your Telegram name, your score, your % improvement and your "
-    "training days against your goal. Your weights and exercises are not shared.\n\n"
+    "Everyone here will see your Telegram name, your score and your % "
+    "improvement. Your weights and exercises are not shared.\n\n"
     "It is posted every week and whenever someone uses /leaderboard. You can stop with /leave, "
     "but messages already sent stay in the chat."
 )
@@ -35,10 +34,6 @@ def pct(x):
     return f"{x * 100:+.1f}%".replace("-", "−")
 
 
-def _linea(f):
-    return f"{f.dias} of {round(f.objetivo * DIAS_ACTUAL / 7)} days"
-
-
 def ranking(filas, titulo="Current form leaderboard"):
     """filas: [(nombre, Forma o None)]. None = no se pudieron leer sus datos."""
     con = sorted((x for x in filas if x[1] and x[1].puntos is not None),
@@ -48,16 +43,15 @@ def ranking(filas, titulo="Current form leaderboard"):
     out = [f"🏆 <b>{titulo}</b> · last {DIAS_ACTUAL} days", ""]
     puesto = 0
     for i, (nombre, f) in enumerate(con):
-        if i == 0 or f.puntos != con[i - 1][1].puntos:
+        if i == 0 or pct(f.mejora) != pct(con[i - 1][1].mejora):
             puesto = i + 1
         medalla = {1: "🥇", 2: "🥈", 3: "🥉"}.get(puesto, f"{puesto}.")
-        out.append(f"{medalla} <b>{escape(nombre)}</b> · {f.puntos} points")
-        out.append(f"      strength {pct(f.mejora)} · {_linea(f)}")
+        out.append(f"{medalla} <b>{escape(nombre)}</b> · {f.puntos} points ({pct(f.mejora)})")
     if not con:
         out.append("Nobody has enough data yet.")
     if sin:
         out += ["", "<b>No score yet</b> (not enough workouts to compare)"]
-        out += [f"• {escape(n)} · {_linea(f)}" for n, f in sin]
+        out += [f"• {escape(n)}" for n, _ in sin]
     if mal:
         out += ["", "I couldn't read the data of: " + ", ".join(escape(n) for n, _ in mal)]
     return "\n".join(out)
@@ -70,7 +64,7 @@ def personal(f):
                f"{MIN_SESIONES} in the {DIAS_ANTES} before.")
     else:
         cab = f"<b>Your form: {f.puntos} points out of 100</b>\nStrength: {pct(f.mejora)}"
-    out = [cab, f"Consistency: {_linea(f)} ({f.constancia * 100:.0f}%)"]
+    out = [cab]
     validos = [x[:2] for x in f.detalle if x[2]]
     fuera = len(f.detalle) - len(validos)
     if validos:

@@ -22,16 +22,13 @@ def probar():
     from competitivefriends import config, hevy, puntuacion, textos
     from competitivefriends.http import ErrorHTTP
     clave = getpass("Hevy API key (hidden while you paste it, never saved): ").strip()
-    dias = input("How many days a week do you aim to train? (2 to 6) [3]: ").strip() or "3"
-    if dias not in tuple("23456"):
-        raise SystemExit("It has to be a number from 2 to 6.")
     print("Reading your workouts...\n")
     try:
         datos = hevy.descargar(config.DEFECTO["HEVY_API"], {"api-key": clave})
     except ErrorHTTP as e:
         raise SystemExit("Hevy did not accept that key." if e.codigo in (401, 403)
                          else f"Could not read from Hevy ({e}).")
-    print(plano(textos.personal(puntuacion.calcular(*datos, int(dias), datetime.now(timezone.utc)))))
+    print(plano(textos.personal(puntuacion.calcular(*datos, datetime.now(timezone.utc)))))
 
 
 def bot():

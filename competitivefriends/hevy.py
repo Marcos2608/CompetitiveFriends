@@ -3,7 +3,6 @@ import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
-from zoneinfo import ZoneInfo
 
 from . import puntuacion as P
 from .http import ErrorHTTP, pedir
@@ -80,8 +79,7 @@ class Hevy:
 
     def forma(self, tg):
         with self.locks[tg]:          # un token de renovación solo se puede usar una vez
-            u = self.db.usuario(tg)
-            if not u:
+            if not self.db.usuario(tg):
                 raise Desconectado
             guardado = self.cache.get(tg)
             if guardado and guardado[0] > time.time():
@@ -93,7 +91,6 @@ class Hevy:
                 if e.codigo != 401:
                     raise
                 datos = descargar(self.cfg["HEVY_API"], bearer(self._acceso(tg, renovar=True)))
-            f = P.calcular(*datos, u["objetivo"], datetime.now(timezone.utc),
-                           ZoneInfo(self.cfg["ZONA"]))
+            f = P.calcular(*datos, datetime.now(timezone.utc))
             self.cache[tg] = (time.time() + 600, f)
             return f

@@ -30,10 +30,10 @@ def privacidad(contacto):
 The legal basis is your consent.</p>
 <p><b>What is read from Hevy:</b> your workouts and your exercise list. The bot cannot change anything.</p>
 <p><b>What is stored:</b> your Telegram ID and name, your Hevy ID and username, the access tokens
-(encrypted), your goal and the groups you have joined. Workouts are not stored: they are read, the
+(encrypted) and the groups you have joined. Workouts are not stored: they are read, the
 score is calculated, and the result stays in memory for about 10 minutes.</p>
 <p><b>Who sees it:</b> in a private chat, only you. In a group you join, its members see your name,
-score, % improvement and training days. Messages go through Telegram.</p>
+score and % improvement. Messages go through Telegram.</p>
 <p><b>How long:</b> until you use /disconnect or revoke access. If you revoke it in Hevy, the bot
 deletes your data the next time it tries to read it. Messages already posted stay in the chat.</p>
 <p><b>Your rights:</b> access, rectification, erasure, portability, restriction and objection, by
@@ -66,7 +66,7 @@ def servidor(cfg, db, hevy, al_conectar):
             if u.path == "/":
                 self.responder(200, pagina("CompetitiveFriends", "<p>A weekly current form "
                     "leaderboard for Telegram groups. The winner isn't whoever lifts the most, but "
-                    "whoever improves the most on their own numbers and sticks to their goal.</p>"))
+                    "whoever improves the most on their own numbers.</p>"))
             elif u.path == "/privacy":
                 self.responder(200, privacidad(cfg["CONTACTO"]))
             elif u.path == "/connect":

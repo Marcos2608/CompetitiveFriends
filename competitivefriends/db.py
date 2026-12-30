@@ -1,4 +1,4 @@
-"""SQLite. No se guardan entrenos: solo la conexión (cifrada), el objetivo y los grupos."""
+"""SQLite. No se guardan entrenos: solo la conexión (cifrada) y los grupos."""
 import sqlite3
 import threading
 import time
@@ -8,7 +8,7 @@ from cryptography.fernet import Fernet
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS usuarios(
   tg INTEGER PRIMARY KEY, nombre TEXT, hevy_id TEXT, hevy_nombre TEXT,
-  acceso BLOB, refresco BLOB, caduca REAL, objetivo INTEGER DEFAULT 3);
+  acceso BLOB, refresco BLOB, caduca REAL);
 CREATE TABLE IF NOT EXISTS miembros(
   chat INTEGER, tg INTEGER REFERENCES usuarios(tg) ON DELETE CASCADE,
   aceptado REAL, PRIMARY KEY(chat, tg));

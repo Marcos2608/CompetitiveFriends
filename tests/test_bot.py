@@ -21,8 +21,8 @@ from competitivefriends.web import servidor
 AHORA = datetime.now(timezone.utc)
 
 
-def calc(e, obj=3, tipos=demo.TIPOS):
-    return P.calcular(e, tipos, obj, AHORA)
+def calc(e, tipos=demo.TIPOS):
+    return P.calcular(e, tipos, AHORA)
 
 
 class Puntuacion(unittest.TestCase):
@@ -34,11 +34,16 @@ class Puntuacion(unittest.TestCase):
         a, b = (calc(demo.entrenos(AHORA, k, .02, 3)) for k in (30, 120))
         self.assertEqual(a.puntos, b.puntos)
         self.assertAlmostEqual(a.mejora, .02)
-        self.assertEqual(a.puntos, 82)       # 60*0,7 + 40
+        self.assertEqual(a.puntos, 70)
 
-    def test_constancia_con_tope(self):
-        self.assertEqual(calc(demo.entrenos(AHORA, 50, 0, 3), 2).constancia, 1)
-        self.assertEqual(calc(demo.entrenos(AHORA, 50, 0, 3), 6).constancia, .5)
+    def test_escala(self):
+        for mejora, puntos in ((0, 50), (.05, 100), (.09, 100), (-.05, 0), (-.09, 0)):
+            self.assertEqual(calc(demo.entrenos(AHORA, 50, mejora, 3)).puntos, puntos)
+
+    def test_empate_solo_con_la_misma_mejora(self):
+        a, b = (calc(demo.entrenos(AHORA, 50, m, 3)) for m in (.06, .09))
+        t = textos.ranking([("a", a), ("b", b)])
+        self.assertLess(t.index("🥇 <b>b"), t.index("🥈 <b>a"))
 
     def test_sin_historial(self):
         self.assertIsNone(calc([]).puntos)
@@ -160,7 +165,7 @@ class Completo(unittest.TestCase):
     def test_flujo_y_borrado(self):
         self.assertIn("Connect", self.di("/myform"))
         self.conectar()
-        self.assertIn("82 points", self.di("/myform"))
+        self.assertIn("70 points", self.di("/myform"))
         self.assertNotIn(b"a0", bytes(self.db.q("SELECT acceso FROM usuarios")[0][0])[:4])
         self.assertIn("Nobody", self.di("/leaderboard@cfbot", -5, "supergroup"))
         self.unir()
@@ -198,11 +203,6 @@ class Completo(unittest.TestCase):
         n = len(self.enviados)
         self.di("/otracosa", -5, "group")       # en un grupo puede ser de otro bot
         self.assertEqual(len(self.enviados), n)
-
-    def test_objetivo(self):
-        self.conectar()
-        self.assertIn("2 to 6", self.di("/goal 1"))
-        self.di("/goal 5"); self.assertEqual(self.db.usuario(1)["objetivo"], 5)
 
 
 if __name__ == "__main__":
